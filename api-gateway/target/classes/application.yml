@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:4200"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      routes:
+        # Auth Service
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/auth/**,/api/admin/**,/api/competences/**
+        # Formation Service
+        - id: formation-service
+          uri: lb://formation-service
+          predicates:
+            - Path=/api/formations/**,/api/modules/**,/api/ressources/**,/api/sessions-formation/**,/api/inscriptions/**,/api/presences/**,/api/evaluations/**
+        # Formateur Service
+        - id: formateur-service
+          uri: lb://formateur-service
+          predicates:
+            - Path=/api/formateurs/**,/api/disponibilites/**,/api/calendriers/**,/api/evenements-calendrier/**,/api/messagerie/**,/api/suivi-apprenants/**,/api/sessions-animation/**
+        # Course Service
+        - id: course-service
+          uri: lb://course-service
+          predicates:
+            - Path=/api/cours/**,/api/modules-cours/**,/api/elements-cours/**,/api/blocs-code/**,/api/blocs-texte/**,/api/blocs-image/**,/api/blocs-video/**,/api/blocs-fichier/**,/api/blocs-liste/**,/api/blocs-quote/**,/api/activites/**,/api/quiz/**,/api/questions/**,/api/options/**,/api/supports-cours/**,/api/historique/**,/api/tableaux/**,/api/colonnes/**,/api/lignes-tableau/**,/api/formules/**
+        # Billing Service
+        - id: billing-service
+          uri: lb://billing-service
+          predicates:
+            - Path=/api/factures/**,/api/lignes-facture/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"

@@ -1,0 +1,191 @@
+version: '3.8'
+
+services:
+  # ==================== PostgreSQL Databases ====================
+  postgres-auth:
+    image: postgres:16
+    container_name: inatec-postgres-auth
+    environment:
+      POSTGRES_DB: inatec_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+    networks:
+      - inatec-network
+
+  postgres-formation:
+    image: postgres:16
+    container_name: inatec-postgres-formation
+    environment:
+      POSTGRES_DB: inatec_formation
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata-formation:/var/lib/postgresql/data
+    networks:
+      - inatec-network
+
+  postgres-formateur:
+    image: postgres:16
+    container_name: inatec-postgres-formateur
+    environment:
+      POSTGRES_DB: inatec_formateur
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata-formateur:/var/lib/postgresql/data
+    networks:
+      - inatec-network
+
+  postgres-course:
+    image: postgres:16
+    container_name: inatec-postgres-course
+    environment:
+      POSTGRES_DB: inatec_course
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5436:5432"
+    volumes:
+      - pgdata-course:/var/lib/postgresql/data
+    networks:
+      - inatec-network
+
+  postgres-billing:
+    image: postgres:16
+    container_name: inatec-postgres-billing
+    environment:
+      POSTGRES_DB: inatec_billing
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: root
+    ports:
+      - "5437:5432"
+    volumes:
+      - pgdata-billing:/var/lib/postgresql/data
+    networks:
+      - inatec-network
+
+  # ==================== Eureka Server ====================
+  eureka-server:
+    build: ./eureka-server
+    container_name: inatec-eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - inatec-network
+
+  # ==================== API Gateway ====================
+  api-gateway:
+    build: ./api-gateway
+    container_name: inatec-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - eureka-server
+    networks:
+      - inatec-network
+
+  # ==================== Auth Service ====================
+  auth-service:
+    build: ./auth-service
+    container_name: inatec-auth-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-auth:5432/inatec_auth
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - postgres-auth
+      - eureka-server
+    networks:
+      - inatec-network
+
+  # ==================== Formation Service ====================
+  formation-service:
+    build: ./formation-service
+    container_name: inatec-formation-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-formation:5432/inatec_formation
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - postgres-formation
+      - eureka-server
+    networks:
+      - inatec-network
+
+  # ==================== Formateur Service ====================
+  formateur-service:
+    build: ./formateur-service
+    container_name: inatec-formateur-service
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-formateur:5432/inatec_formateur
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - postgres-formateur
+      - eureka-server
+    networks:
+      - inatec-network
+
+  # ==================== Course Service ====================
+  course-service:
+    build: ./course-service
+    container_name: inatec-course-service
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-course:5432/inatec_course
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - postgres-course
+      - eureka-server
+    networks:
+      - inatec-network
+
+  # ==================== Billing Service ====================
+  billing-service:
+    build: ./billing-service
+    container_name: inatec-billing-service
+    ports:
+      - "8085:8085"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-billing:5432/inatec_billing
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+    depends_on:
+      - postgres-billing
+      - eureka-server
+    networks:
+      - inatec-network
+
+volumes:
+  pgdata-auth:
+  pgdata-formation:
+  pgdata-formateur:
+  pgdata-course:
+  pgdata-billing:
+
+networks:
+  inatec-network:
+    driver: bridge
